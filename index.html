@@ -17,12 +17,12 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #b8c8d2;border-ra
 .steps{display:grid;grid-template-columns:repeat(6,minmax(78px,1fr));gap:5px;overflow:auto;margin:8px 0}.steps button{border:1px solid var(--g);background:#fff;border-radius:8px;padding:8px;font-size:11px;font-weight:800;color:#667}.steps button.on{background:var(--b);color:white}
 .panel{display:none}.panel.on{display:block}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:8px;padding:11px 14px;font-weight:800;background:var(--l);color:var(--b)}.primary{background:var(--b);color:#fff}.secondary{background:var(--b2);color:#fff}
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.photo{border:1px solid var(--g);padding:6px;border-radius:8px;position:relative}.photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}.photo textarea{min-height:55px;margin-top:5px;font-size:12px}.photo button{position:absolute;right:8px;top:8px;border:0;border-radius:50%;width:30px;height:30px;background:#000b;color:#fff}
-.anom{display:grid;grid-template-columns:34px 1fr 120px 30px;gap:6px;align-items:center;border-bottom:1px solid #edf1f3;padding:7px 0}.sol{display:flex;gap:7px;justify-content:center}.sol label{display:flex;flex-direction:row;align-items:center;font-size:11px}.sol input{width:auto}
+.anom{display:grid;grid-template-columns:34px minmax(0,1fr) 120px 30px;gap:6px;align-items:center;border-bottom:1px solid #edf1f3;padding:7px 0}.anom .ad{min-width:0}.anom>button{width:100%;padding:7px 0}.sol{min-width:0;margin:0;padding:0;border:0}.sol legend{width:100%;padding:0;margin:0 0 5px;text-align:center;font-size:11px;font-weight:700}.sol-options{display:flex;gap:10px;justify-content:center;align-items:center}.sol label{display:flex;flex-direction:row;align-items:center;font-size:11px}.sol input{width:auto}
 .siggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sig{width:100%;height:170px;border:1px dashed #8ca2af;border-radius:8px;touch-action:none;background:white}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--g);padding:9px;display:flex;justify-content:space-between;align-items:center}
 #print{position:fixed;left:-10000px;top:0;visibility:hidden;width:188mm;pointer-events:none;background:#fff;color:var(--t)}
 .photo-count{align-self:center;color:#687983;font-size:12px}
 .photo img{object-fit:contain;background:#f4f7f9}
-@media(max-width:620px){header{grid-template-columns:95px 1fr 55px}.brand{font-size:20px}.head small{display:none}.grid,.siggrid{grid-template-columns:1fr}.full{grid-column:auto}.photos{grid-template-columns:1fr 1fr}.anom{grid-template-columns:28px 1fr 92px 26px}.sol{flex-direction:column}}
+@media(max-width:620px){header{grid-template-columns:95px 1fr 55px}.brand{font-size:20px}.head small{display:none}.grid,.siggrid{grid-template-columns:1fr}.full{grid-column:auto}.photos{grid-template-columns:1fr 1fr}.anom{grid-template-columns:28px minmax(0,1fr) 104px 26px}.sol-options{gap:6px;flex-wrap:wrap}}
 @page{size:A4;margin:11mm}
 #print .page{width:100%;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
 #print .page:last-child{break-after:auto;page-break-after:auto}
@@ -113,7 +113,7 @@ function ui(){$$(".panel").forEach(p=>p.classList.toggle("on",+p.dataset.p===ste
 function data(){let o={};new FormData($("#f")).forEach((v,k)=>o[k]=v);return o}
 function save(silent=false){localStorage.setItem(FK,JSON.stringify(data()));saveA();saveSig();if(!silent){$("#state").textContent="Guardado en este dispositivo.";setTimeout(()=>$("#state").textContent="Borrador guardado automáticamente.",1300)}}
 function load(){try{let o=JSON.parse(localStorage.getItem(FK)||"{}");Object.entries(o).forEach(([k,v])=>{let e=document.querySelector('[name="'+k+'"]');if(e)e.value=v})}catch(e){}}
-function addA(a={d:"",s:""}){let r=document.createElement("div");r.className="anom";let id=crypto.randomUUID();r.innerHTML='<b></b><input class="ad" placeholder="Anomalía / hallazgo"><div class="sol"><label><input type="radio" name="s'+id+'" value="SI"> Sí</label><label><input type="radio" name="s'+id+'" value="NO"> No</label></div><button type="button" class="btn">✕</button>';$(".ad",r).value=a.d||"";$$("input[type=radio]",r).forEach(x=>{x.checked=x.value===a.s;x.onchange=saveA});$(".ad",r).oninput=deb(saveA,300);$("button",r).onclick=()=>{r.remove();ren();saveA()};$("#alist").append(r);ren()}
+function addA(a={d:"",s:""}){let r=document.createElement("div");r.className="anom";let id=crypto.randomUUID();r.innerHTML='<b></b><input class="ad" placeholder="Anomalía / hallazgo"><fieldset class="sol"><legend>¿Tuvo solución?</legend><div class="sol-options"><label><input type="radio" name="s'+id+'" value="SI"> Sí</label><label><input type="radio" name="s'+id+'" value="NO"> No</label></div></fieldset><button type="button" class="btn">✕</button>';$(".ad",r).value=a.d||"";$$("input[type=radio]",r).forEach(x=>{x.checked=x.value===a.s;x.onchange=saveA});$(".ad",r).oninput=deb(saveA,300);$("button",r).onclick=()=>{r.remove();ren();saveA()};$("#alist").append(r);ren()}
 function ren(){$$(".anom").forEach((r,i)=>$("b",r).textContent=i+1)}
 function anoms(){return $$(".anom").map(r=>({d:$(".ad",r).value.trim(),s:($("input:checked",r)||{}).value||""})).filter(x=>x.d||x.s)}
 function saveA(){localStorage.setItem(AK,JSON.stringify(anoms()))}
@@ -232,14 +232,14 @@ function createReport(d,ps,a,sg){
   textSection(work,d.work,hasEvaluation?sorted("work"):[...sorted("work"),...sorted("evaluation")]);
   if(hasEvaluation)textSection(evaluation,d.evaluation,sorted("evaluation"));
   nextPage(anomaly);
-  function newAnomalyTable(){const table=fragment('<table class="tbl"><tr><th>N°</th><th>Descripción</th><th>Sí</th><th>No</th></tr></table>');current.body.append(table);return $("table",table)}
+  function newAnomalyTable(){const table=fragment('<table class="tbl"><tr><th rowspan="2" scope="col">N°</th><th rowspan="2" scope="col">Descripción</th><th colspan="2" scope="colgroup">¿Tuvo solución?</th></tr><tr><th scope="col">Sí</th><th scope="col">No</th></tr></table>');current.body.append(table);return $("table",table)}
   let table=newAnomalyTable();
   if(!a.length)table.insertAdjacentHTML("beforeend",'<tr><td colspan="4">Sin registros</td></tr>');
   a.forEach((x,i)=>{
     const row='<tr><td>'+(i+1)+'</td><td>'+esc(x.d)+'</td><td>'+(x.s==="SI"?"X":"")+'</td><td>'+(x.s==="NO"?"X":"")+'</td></tr>';
     table.insertAdjacentHTML("beforeend",row);
     if(!fits()){
-      table.deleteRow(-1);if(table.rows.length===1)table.parentElement.remove();
+      table.deleteRow(-1);if(table.rows.length===2)table.parentElement.remove();
       nextPage(anomaly,true);table=newAnomalyTable();table.insertAdjacentHTML("beforeend",row);
       if(!fits())throw new Error("Una anomalía es demasiado extensa para una página.");
     }
