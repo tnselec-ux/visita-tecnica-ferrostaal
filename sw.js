@@ -1,4 +1,4 @@
-const C='vt-ferrostaal-v7';
+const C='vt-ferrostaal-v8';
 const A=['./','./index.html','./manifest.webmanifest','./icon.svg','./seguimiento.html'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(A)));
@@ -6,7 +6,7 @@ self.addEventListener('install',e=>{
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(
-    caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k))))
+    caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("vt-ferrostaal-")&&k!==C).map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
   );
 });
